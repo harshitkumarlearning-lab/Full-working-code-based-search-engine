@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Codebase Inverted Index Search Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="dashboardView" class="app-container">
+        <!-- User Profile & Logout Strip -->
+        <div class="user-topbar">
+            <div class="user-badge">
+                <span class="user-avatar">👤</span>
+                <div>
+                    <strong id="navUserName">Developer</strong>
+                    <span id="navUserMeta" class="user-meta"></span>
+                </div>
+            </div>
+            <button type="button" id="logoutBtn" class="danger-btn sm-btn">Sign Out</button>
+        </div>
+
+        <!-- Top 4 Metric Cards -->
+        <section class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon icon-blue">📄</div>
+                <div class="metric-info">
+                    <span class="metric-label">Indexed Files</span>
+                    <span class="metric-value" id="statFiles">0</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon icon-teal">📖</div>
+                <div class="metric-info">
+                    <span class="metric-label">Matches Found</span>
+                    <span class="metric-value" id="statMatches">0</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon icon-pink">⚡</div>
+                <div class="metric-info">
+                    <span class="metric-label">Active Query Mode</span>
+                    <span class="metric-value" id="statMode">Ready</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon icon-amber">⏱️</div>
+                <div class="metric-info">
+                    <span class="metric-label">Search Latency</span>
+                    <span class="metric-value" id="statLatency">0.00 ms</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-bar">
+            <button type="button" class="tab-btn active" data-tab="searchTab">🔍 Search & Results</button>
+            <button type="button" class="tab-btn" data-tab="repoTab">📁 Upload & Repository (<span id="repoBadge">./src</span>)</button>
+            <button type="button" class="tab-btn" data-tab="inspectorTab">💻 Code Inspector</button>
+            <button type="button" id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">🛡️ Registered Users (<span id="userCountBadge">0</span>)</button>
+        </nav>
+
+        <div id="errorBox" class="error-box hidden"></div>
+        <div id="successBox" class="success-box hidden"></div>
+
+        <!-- TAB 1: Search & Results -->
+        <section id="searchTab" class="tab-content active">
+            <div class="search-card">
+                <form id="searchForm" class="search-bar-row">
+                    <div class="search-input-wrapper">
+                        <span class="prompt-prefix">&gt;_</span>
+                        <input type="text" id="queryInput" placeholder="Search code: 'malloc AND pointer', 'struct OR class', 'free', 'int NOT char' ..." required>
+                    </div>
+                    <button type="submit" id="searchBtn" class="execute-btn">🔍 Execute Search</button>
+                </form>
+
+                <div class="sample-queries-row">
+                    <span class="sample-label">Try Sample Queries:</span>
+                    <button type="button" class="sample-pill" data-query="malloc AND pointer">malloc AND pointer</button>
+                    <button type="button" class="sample-pill" data-query="node AND next">node AND next</button>
+                    <button type="button" class="sample-pill" data-query="free OR leak">free OR leak</button>
+                    <button type="button" class="sample-pill" data-query="int NOT char">int NOT char</button>
+                    <button type="button" class="sample-pill" data-query="printf">printf</button>
+                </div>
+            </div>
+
+            <div id="resultsContainer" class="results-container empty-state">
+                <div id="emptyStateBox" class="empty-state-content">
+                    <div class="empty-icon">📄</div>
+                    <h3>No Search Initiated</h3>
+                    <p>Upload source files/folders in <strong>Upload & Repository</strong> or click a sample query above to search.</p>
+                </div>
+
+                <div id="splitWorkspace" class="split-workspace hidden">
+                    <div class="results-column">
+                        <div class="column-header">Ranked Matches (TF-IDF)</div>
+                        <div id="resultsList" class="results-list"></div>
+                    </div>
+                    <div class="preview-column">
+                        <div class="column-header">
+                            <span id="previewFileName">Source Preview</span>
+                            <span id="previewFilePath" class="path-sub"></span>
+                        </div>
+                        <pre><code id="codeViewer">// Click any ranked file on the left to inspect its highlighted source code.</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Upload & Repository -->
+        <section id="repoTab" class="tab-content hidden">
+            <div class="search-card">
+                <h3 class="section-title">1. Upload Source Files or Entire Folder</h3>
+                <p class="section-desc">Select individual <code>.c</code>, <code>.cpp</code>, <code>.h</code> files or upload a whole directory directly from your computer.</p>
+
+                <div class="upload-actions-row">
+                    <input type="file" id="fileUploadInput" multiple accept=".c,.cpp,.cc,.cxx,.h,.hpp,.txt,.py,.java,.js" hidden>
+                    <input type="file" id="folderUploadInput" webkitdirectory directory multiple hidden>
+
+                    <button type="button" id="pickFilesBtn" class="execute-btn">📄 Upload Files</button>
+                    <button type="button" id="pickFolderBtn" class="execute-btn secondary-btn">📂 Upload Directory</button>
+                    <button type="button" id="clearUploadsBtn" class="danger-btn">🗑️ Clear Uploads</button>
+                </div>
+
+                <hr class="divider">
+
+                <h3 class="section-title">2. Or Enter Local Directory Path Directly</h3>
+                <div class="repo-input-row">
+                    <input type="text" id="dirInput" value="./src" placeholder="e.g., C:\Users\Harshit\OneDrive\Desktop\C PROG LANG">
+                    <button type="button" id="saveDirBtn" class="execute-btn">Set Directory</button>
+                </div>
+                <div class="quick-paths">
+                    <span class="sample-label">Quick Presets:</span>
+                    <button type="button" class="sample-pill dir-preset" data-dir="./src">./src (Engine Source)</button>
+                    <button type="button" class="sample-pill dir-preset" data-dir="./uploads/active_repo">./uploads/active_repo (Uploaded Workspace)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Code Inspector -->
+        <section id="inspectorTab" class="tab-content hidden">
+            <div class="search-card full-inspector-card">
+                <div class="column-header">
+                    <span id="fullInspectorTitle">Full File Inspector</span>
+                    <span id="fullInspectorPath" class="path-sub">Select a file from Search & Results first</span>
+                </div>
+                <pre><code id="fullCodeViewer">// No file loaded yet.</code></pre>
+            </div>
+        </section>
+
+        <!-- TAB 4: ADMIN REGISTERED USERS REGISTRY -->
+        <section id="adminTab" class="tab-content hidden">
+            <div class="search-card">
+                <div class="column-header">
+                    <span>Registered Users Database (Admin View)</span>
+                    <button type="button" id="refreshUsersBtn" class="sample-pill">🔄 Refresh List</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Organization</th>
+                                <th>Role</th>
+                                <th>Searches</th>
+                                <th>Registered At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

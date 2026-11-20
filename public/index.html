@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Codebase Search Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">🔐</div>
+                <h2>Codebase Search Engine</h2>
+                <p>Sign in or create a verified developer account</p>
+            </div>
+
+            <div class="auth-switch">
+                <button type="button" id="showLoginBtn" class="auth-tab active">Sign In</button>
+                <button type="button" id="showRegisterBtn" class="auth-tab">Sign Up</button>
+            </div>
+
+            <div id="authErrorBox" class="error-box hidden"></div>
+
+            <!-- SIGN IN FORM -->
+            <form id="loginForm" class="auth-form">
+                <div class="field-group">
+                    <label for="loginIdentifier">Phone Number or Email</label>
+                    <input type="text" id="loginIdentifier" placeholder="e.g., 9876543210 or dev@example.com" required>
+                </div>
+                <div class="field-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="execute-btn full-width">Sign In to Workspace →</button>
+            </form>
+
+            <!-- SIGN UP FORM -->
+            <form id="registerForm" class="auth-form hidden">
+                <div class="field-group">
+                    <label for="regName">Full Name *</label>
+                    <input type="text" id="regName" placeholder="e.g., Harshit Kumar" required>
+                </div>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="regPhone">Phone Number *</label>
+                        <input type="tel" id="regPhone" placeholder="10-digit mobile number" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="regEmail">Email Address *</label>
+                        <input type="email" id="regEmail" placeholder="you@domain.com" required>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label for="regOrg">College / Organization</label>
+                    <input type="text" id="regOrg" placeholder="e.g., Graphic Era University">
+                </div>
+                <div class="field-group">
+                    <label for="regPassword">Strong Password *</label>
+                    <input type="password" id="regPassword" placeholder="Min 8 chars: A-Z, a-z, 0-9 & symbol" required>
+                    <small id="pwdStrengthText" class="strength-hint">Use uppercase, lowercase, number, and symbol (@#$%).</small>
+                </div>
+                <button type="submit" class="execute-btn full-width">Create Account & Enter →</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>

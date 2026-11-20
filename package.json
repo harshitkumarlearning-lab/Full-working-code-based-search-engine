@@ -1,0 +1,20 @@
+{
+  "name": "full-stack-search-engine",
+  "version": "1.0.0",
+  "description": "Hybrid C/C++ Inverted Index & TF-IDF Code Search Engine",
+  "main": "server.js",
+  "scripts": {
+    "build": "gcc -c src/index.c -Iinclude -o index.o && g++ -std=c++17 -O2 -Iinclude src/*.cpp index.o -o search_engine",
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Harshit Kumar",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}
